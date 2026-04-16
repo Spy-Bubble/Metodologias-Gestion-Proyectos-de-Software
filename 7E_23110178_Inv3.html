@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Metodologías de Gestión de Proyectos de Software</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f8f7f4;
+    --surface: #ffffff;
+    --surface2: #f2f1ee;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.2);
+    --text: #1a1a18;
+    --text-2: #5a5a55;
+    --text-3: #9a9a92;
+    --blue-bg: #E6F1FB; --blue-mid: #185FA5; --blue-border: #B5D4F4;
+    --green-bg: #EAF3DE; --green-mid: #3B6D11; --green-border: #C0DD97;
+    --pink-bg: #FBEAF0; --pink-mid: #993556; --pink-border: #F4C0D1;
+    --amber-bg: #FAEEDA; --amber-mid: #854F0B; --amber-border: #FAC775;
+    --success-bg: #EAF3DE; --success-text: #3B6D11; --success-border: #C0DD97;
+    --danger-bg: #FCEBEB; --danger-text: #A32D2D; --danger-border: #F7C1C1;
+    --info-bg: #E6F1FB; --info-text: #185FA5; --info-border: #B5D4F4;
+    --warn-bg: #FAEEDA; --warn-text: #854F0B;
+    --radius: 10px; --radius-sm: 6px;
+    --font: 'Inter', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #18181a; --surface: #222224; --surface2: #2a2a2d;
+      --border: rgba(255,255,255,0.1); --border-strong: rgba(255,255,255,0.2);
+      --text: #e8e8e2; --text-2: #9a9a92; --text-3: #5a5a55;
+      --blue-bg: #042C53; --blue-mid: #85B7EB; --blue-border: #0C447C;
+      --green-bg: #173404; --green-mid: #97C459; --green-border: #27500A;
+      --pink-bg: #4B1528; --pink-mid: #ED93B1; --pink-border: #72243E;
+      --amber-bg: #412402; --amber-mid: #EF9F27; --amber-border: #633806;
+      --success-bg: #173404; --success-text: #97C459; --success-border: #27500A;
+      --danger-bg: #501313; --danger-text: #F09595; --danger-border: #791F1F;
+      --info-bg: #042C53; --info-text: #85B7EB; --info-border: #0C447C;
+      --warn-bg: #412402; --warn-text: #EF9F27;
+    }
+  }
+
+  html { font-size: 16px; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── Layout ── */
+  .page { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* ── Header ── */
+  .site-header {
+    border-bottom: 0.5px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .site-header h1 {
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .site-header p { font-size: 14px; color: var(--text-2); }
+  .header-meta {
+    display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap;
+  }
+  .meta-pill {
+    font-size: 12px; padding: 3px 10px;
+    border: 0.5px solid var(--border);
+    border-radius: 20px; color: var(--text-3);
+    font-family: var(--mono);
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.25rem;
+  }
+  .tab {
+    padding: 6px 14px; font-size: 13px; font-family: var(--font);
+    border: 0.5px solid var(--border-strong);
+    border-radius: 20px; cursor: pointer;
+    background: transparent; color: var(--text-2);
+    transition: all .15s; font-weight: 400;
+  }
+  .tab:hover { background: var(--surface2); color: var(--text); }
+  .tab.active {
+    background: var(--text); color: var(--bg);
+    border-color: var(--text);
+  }
+
+  /* ── Grid ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .card {
+    padding: 14px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all .15s;
+    background: var(--surface);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .card:hover {
+    border-color: var(--border-strong);
+    background: var(--surface2);
+    transform: translateY(-1px);
+  }
+  .card.active {
+    border-width: 1.5px;
+    background: var(--surface2);
+  }
+  .card-tag {
+    font-size: 11px; font-weight: 500;
+    padding: 2px 8px; border-radius: 10px;
+    display: inline-block; width: fit-content;
+    border: 0.5px solid;
+  }
+  .card-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .card-sub { font-size: 12px; color: var(--text-3); font-family: var(--mono); }
+
+  /* ── Detail panel ── */
+  .detail {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    display: none;
+    animation: fadeIn .2s ease;
+  }
+  .detail.show { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .detail-header {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 12px;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 0.5px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .detail-title { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 4px; }
+  .detail-sub { font-size: 13px; color: var(--text-2); font-family: var(--mono); }
+
+  /* ── Section grid ── */
+  .section-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin-bottom: 12px;
+  }
+  @media (max-width: 600px) { .section-grid { grid-template-columns: 1fr; } }
+
+  .section-box {
+    padding: 14px;
+    background: var(--surface2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .section-label {
+    font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .08em;
+    color: var(--text-3); margin-bottom: 7px;
+    font-family: var(--mono);
+  }
+  .section-text { font-size: 13.5px; color: var(--text-2); line-height: 1.65; }
+
+  /* ── How it works ── */
+  .how-box {
+    padding: 14px;
+    background: var(--surface2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 12px;
+  }
+  .phases {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px;
+  }
+  .phase {
+    font-size: 11px; padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border-strong);
+    color: var(--text-2); font-family: var(--mono);
+    background: var(--surface);
+  }
+  .phase-arrow {
+    font-size: 11px; color: var(--text-3);
+    align-self: center; display: inline-flex;
+  }
+
+  /* ── Example ── */
+  .example-box {
+    background: var(--info-bg);
+    border: 0.5px solid var(--info-border);
+    border-radius: var(--radius-sm);
+    padding: 14px; margin-bottom: 12px;
+  }
+  .example-title {
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .08em;
+    color: var(--info-text); margin-bottom: 7px;
+    font-family: var(--mono);
+  }
+
+  /* ── Pros/Cons ── */
+  .pros-cons {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-bottom: 12px;
+  }
+  @media (max-width: 500px) { .pros-cons { grid-template-columns: 1fr; } }
+
+  .pro-box, .con-box {
+    padding: 12px; border-radius: var(--radius-sm);
+  }
+  .pro-box { background: var(--success-bg); border: 0.5px solid var(--success-border); }
+  .con-box { background: var(--danger-bg); border: 0.5px solid var(--danger-border); }
+  .pro-title { font-size: 11px; font-weight: 600; color: var(--success-text); margin-bottom: 8px; font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+  .con-title { font-size: 11px; font-weight: 600; color: var(--danger-text); margin-bottom: 8px; font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+  .pro-box li, .con-box li {
+    font-size: 13px; line-height: 1.6;
+    list-style: none; padding-left: 14px;
+    position: relative; color: var(--text-2);
+    margin-bottom: 3px;
+  }
+  .pro-box li::before { content: "✓"; position: absolute; left: 0; color: var(--success-text); font-weight: 600; }
+  .con-box li::before { content: "✗"; position: absolute; left: 0; color: var(--danger-text); font-weight: 600; }
+
+  /* ── When to use ── */
+  .when-box {
+    background: var(--warn-bg);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    font-size: 13px;
+    color: var(--warn-text);
+    line-height: 1.6;
+  }
+  .when-box strong { font-weight: 600; }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 3rem; padding-top: 1.5rem;
+    border-top: 0.5px solid var(--border);
+    font-size: 12px; color: var(--text-3);
+    display: flex; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px;
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+  /* ── Tag colors ── */
+  .tag-trad { background: var(--blue-bg); color: var(--blue-mid); border-color: var(--blue-border); }
+  .tag-agil { background: var(--green-bg); color: var(--green-mid); border-color: var(--green-border); }
+  .tag-hibr { background: var(--pink-bg); color: var(--pink-mid); border-color: var(--pink-border); }
+  .tag-mejo { background: var(--amber-bg); color: var(--amber-mid); border-color: var(--amber-border); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="site-header">
+    <h1>Metodologías de Gestión de Proyectos de Software</h1>
+    <p>Guía didáctica interactiva — 12 metodologías analizadas con ejemplos reales.</p>
+    <div class="header-meta">
+      <span class="meta-pill">12 metodologías</span>
+      <span class="meta-pill">4 categorías</span>
+      <span class="meta-pill">Ejemplos reales</span>
+      <span class="meta-pill">Pros / Contras</span>
+    </div>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" onclick="filterCat('all',this)">Todas (12)</button>
+    <button class="tab" onclick="filterCat('tradicional',this)">Tradicionales</button>
+    <button class="tab" onclick="filterCat('agil',this)">Ágiles</button>
+    <button class="tab" onclick="filterCat('hibrida',this)">Híbridas</button>
+    <button class="tab" onclick="filterCat('mejora',this)">Mejora continua</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="detail" id="detail"></div>
+
+  <footer class="footer">
+    <span>Sistemas Expertos · Gestión de Proyectos de Software</span>
+    <span>Haz clic en una metodología para ver su análisis completo</span>
+  </footer>
+</div>
+
+<script>
+const methods = [
+  {
+    id:"waterfall", name:"Waterfall", cat:"tradicional", en:"Cascada",
+    tag:"tag-trad", tagText:"Tradicional",
+    what:"Modelo secuencial donde cada fase debe completarse antes de iniciar la siguiente. Las fases fluyen hacia abajo como una cascada sin retorno. Es el modelo más antiguo y documentado de la industria.",
+    forwhat:"Proyectos con requisitos completamente definidos desde el inicio, donde los cambios son mínimos o costosos. Ideal para contratos gubernamentales, proyectos regulados o sistemas de infraestructura donde la certeza supera la flexibilidad.",
+    how:"1. Requisitos → 2. Diseño del sistema → 3. Diseño técnico → 4. Implementación → 5. Pruebas → 6. Despliegue → 7. Mantenimiento. Cada fase genera documentación formal aprobada por el cliente antes de continuar.",
+    phases:["Requisitos","Diseño sistema","Diseño técnico","Codificación","Pruebas","Despliegue","Mantenimiento"],
+    example:"Desarrollo de un sistema bancario de transferencias SPEI: primero se documentan TODOS los requisitos legales y regulatorios (SAT, CNBV, Banxico), se diseña la arquitectura completa, se desarrolla y finalmente se certifica ante las autoridades. Un cambio en medio del proceso implica regresar al inicio con costo muy alto.",
+    pros:["Documentación exhaustiva","Fácil de gestionar con hitos claros","Ideal para contratos de precio fijo","Roles y responsabilidades muy definidos"],
+    cons:["Sin flexibilidad a cambios de requisitos","El cliente solo ve el producto al final","Problemas detectados muy tarde","Riesgo alto si los requisitos iniciales son incorrectos"],
+    when:"Úsalo cuando: los requisitos son fijos y bien documentados, el cliente no puede participar frecuentemente, el proyecto tiene restricciones regulatorias estrictas, o el contrato es de precio fijo."
+  },
+  {
+    id:"scrum", name:"Scrum", cat:"agil", en:"Framework Ágil",
+    tag:"tag-agil", tagText:"Ágil",
+    what:"Framework ágil basado en sprints (iteraciones de 1-4 semanas) con tres roles fijos: Product Owner, Scrum Master y Development Team. Entrega valor incremental con feedback continuo del cliente.",
+    forwhat:"Proyectos con requisitos cambiantes donde se necesita feedback continuo. Equipos de 3-9 personas trabajando en productos digitales, aplicaciones móviles, plataformas web o cualquier software donde el mercado dicta la dirección.",
+    how:"Product Backlog → Sprint Planning → Sprint (2 sem) → Daily Scrum (15 min) → Sprint Review → Retrospectiva → repeat. El Product Backlog prioriza las historias de usuario por valor de negocio.",
+    phases:["Product Backlog","Sprint Planning","Sprint Backlog","Sprint 1-4 sem","Daily Scrum","Incremento","Sprint Review","Retrospectiva"],
+    example:"App de delivery tipo Rappi: el Product Owner prioriza features (rastreo GPS, pagos, historial). Cada sprint de 2 semanas entrega algo funcional. Al sprint 3, el cliente pide 'también quiero calificar al repartidor' → se agrega al backlog sin romper nada. Al sprint 8, ya hay 10,000 usuarios reales dando feedback.",
+    pros:["Entregas incrementales con valor real","Alta adaptabilidad a cambios","Cliente muy involucrado en cada sprint","Problemas visibles y resueltos rápidamente"],
+    cons:["Requiere compromiso del cliente en cada sprint","Difícil estimar fechas de entrega final","Scope creep si el backlog no se gestiona bien","Éxito depende mucho de la madurez del equipo"],
+    when:"Úsalo cuando: los requisitos evolucionan con el mercado, el cliente puede participar activamente cada 2 semanas, es un producto digital iterativo, o el equipo tiene 3-9 personas."
+  },
+  {
+    id:"kanban", name:"Kanban", cat:"agil", en:"Sistema de flujo visual",
+    tag:"tag-agil", tagText:"Ágil",
+    what:"Sistema de gestión visual del flujo de trabajo basado en tarjetas y columnas. No tiene sprints fijos ni roles predefinidos. Se enfoca en limitar el trabajo en progreso (WIP) para maximizar el flujo y reducir cuellos de botella.",
+    forwhat:"Equipos de soporte técnico, mantenimiento de software, operaciones o cualquier contexto donde el trabajo llega de forma continua e impredecible. También para visualizar y mejorar procesos ya existentes sin cambiar la estructura.",
+    how:"Tablero con columnas (Por hacer / En progreso / En revisión / Hecho). Establecer límites WIP por columna (ej: máx 3 en 'En desarrollo'). Medir Lead Time y Cycle Time. Pull system: solo se jala trabajo cuando hay capacidad disponible.",
+    phases:["Backlog","Análisis","En desarrollo","Code Review","QA","En producción"],
+    example:"Equipo de soporte de un SaaS B2B: los tickets de bugs entran al backlog constantemente. El equipo jala solo lo que puede atender (WIP limit=2 por dev). Si un ticket lleva 3 días en 'En revisión', el tablero lo hace evidente y el equipo lo resuelve antes de jalar más trabajo. Sin sprints, flujo continuo, tiempo de respuesta predecible.",
+    pros:["Muy fácil de adoptar sin cambiar estructura","Sin roles nuevos ni ceremonia adicional","Visualización clara de cuellos de botella","Ideal para equipos de soporte y operaciones"],
+    cons:["Sin iteraciones definidas es difícil planear","Puede perder urgencia sin fechas fijas","Requiere disciplina para respetar WIP limits","Menos estructura para proyectos nuevos"],
+    when:"Úsalo cuando: el trabajo llega de forma continua e impredecible, tienes un equipo de mantenimiento o soporte, quieres mejorar un proceso existente sin reemplazarlo, o el equipo ya tiene su dinámica y solo necesita visibilidad."
+  },
+  {
+    id:"xp", name:"Extreme Programming", cat:"agil", en:"Programación Extrema (XP)",
+    tag:"tag-agil", tagText:"Ágil",
+    what:"Metodología ágil orientada a la excelencia técnica con prácticas como TDD (Test-Driven Development), Pair Programming, Integración Continua y releases frecuentes. Lleva las buenas prácticas de desarrollo 'al extremo' para maximizar calidad.",
+    forwhat:"Proyectos con requisitos muy cambiantes que requieren alta calidad técnica. Equipos pequeños (2-12 devs) en software donde los bugs son muy costosos: fintech, salud, aeronáutica, sistemas de misión crítica.",
+    how:"Iteraciones cortas (1-2 sem). Pair programming obligatorio en todo el código. TDD: escribe el test ANTES que el código. Refactoring continuo. Cliente on-site o muy disponible. Integración continua varias veces al día. Simple design: el código más simple que funcione.",
+    phases:["User Stories","Release Planning","Iteración 1-2sem","Pair Programming","TDD","Refactoring","CI/Integración","Small Releases"],
+    example:"Startup fintech desarrollando motor de scoring crediticio: cada feature se desarrolla en pareja (sénior+junior). Antes de implementar el cálculo de riesgo: assert score(deuda_alta, sin_historial) < 300. Si el test pasa, el código es correcto por definición. Resultado: bugs en producción caen 80%, onboarding del junior es más rápido, el código siempre está limpio.",
+    pros:["Calidad de código extremadamente alta","Drástica reducción de bugs en producción","Conocimiento compartido en todo el equipo","Muy adaptable a cambios de requisitos"],
+    cons:["Pair programming dobla el costo aparente de desarrollo","Requiere disciplina muy alta del equipo","El cliente debe estar muy accesible","Difícil de escalar a equipos grandes"],
+    when:"Úsalo cuando: la calidad técnica es crítica y los bugs tienen alto impacto (fintech, salud, aviación), el equipo es pequeño y maduro, o quieres reducir deuda técnica de forma sistemática."
+  },
+  {
+    id:"lean", name:"Lean Software", cat:"mejora", en:"Desarrollo Lean",
+    tag:"tag-mejo", tagText:"Mejora continua",
+    what:"Adaptación al software de los principios del Toyota Production System. Filosofía centrada en eliminar desperdicios (waste), amplificar el aprendizaje, decidir tarde, entregar rápido y empoderar al equipo. No es un proceso, es una forma de pensar.",
+    forwhat:"Organizaciones que quieren optimizar su proceso de desarrollo completo: reducir tiempo de entrega, eliminar actividades sin valor y mejorar el flujo de punta a punta. Aplica a nivel de equipo, departamento y empresa.",
+    how:"Mapear el Value Stream (VSM) para identificar los 7 desperdicios en software: trabajo parcialmente hecho, retrabajos, esperas, funciones innecesarias, entregas grandes, cambios de tarea y defectos. Eliminarlos sistemáticamente con ciclos Kaizen.",
+    phases:["Identificar valor","Mapear flujo (VSM)","Crear flujo continuo","Pull system","Eliminar waste","Kaizen / mejorar"],
+    example:"SaaS B2B tarda 45 días desde que se aprueba un feature hasta producción. Con VSM descubren: 12 días esperando aprobaciones gerenciales, 8 días en QA manual repetitivo, 6 días en despliegue manual, 5 días en merge conflicts. Eliminan aprobaciones intermedias, automatizan QA y CI/CD, trunk-based development. Resultado: de 45 a 8 días. Time-to-market reducido 82%.",
+    pros:["Reduce time-to-market dramáticamente","Elimina actividades que no aportan valor","Mejora la eficiencia de toda la organización","Aplicable a cualquier tamaño de empresa"],
+    cons:["Requiere cambio cultural profundo, no solo técnico","Implementación toma meses o años","Difícil medir el impacto al inicio","No es un proceso paso a paso con checklist"],
+    when:"Úsalo cuando: tienes procesos con muchas esperas y aprobaciones, quieres reducir time-to-market sin contratar más gente, o buscas una transformación cultural orientada a la eficiencia."
+  },
+  {
+    id:"sixsigma", name:"Six Sigma / DMAIC", cat:"mejora", en:"Black Belt · Calidad estadística",
+    tag:"tag-mejo", tagText:"Mejora continua",
+    what:"Metodología de mejora de calidad basada en datos estadísticos para reducir defectos y variabilidad en procesos. En software se usa para eliminar bugs recurrentes de forma sistemática. DMAIC: Define, Measure, Analyze, Improve, Control.",
+    forwhat:"Organizaciones grandes que necesitan reducir defectos de forma medible y demostrable con evidencia estadística. Aplica en empresas con procesos de QA maduros, muchos usuarios y métricas establecidas. Requiere un Green Belt o Black Belt certificado.",
+    how:"Define (problema y objetivo de negocio) → Measure (medir defectos en sigma, DPMO) → Analyze (root cause con Ishikawa, Pareto, 5 Whys) → Improve (soluciones e implementación) → Control (dashboards y alertas para sostener la mejora). Sigma nivel = calidad: 3σ=93.3%, 6σ=99.99966%.",
+    phases:["Define","Measure","Analyze","Improve","Control"],
+    example:"E-commerce con 8% de pedidos con errores (mal precio, stock incorrecto). Define: reducir a <1% en 90 días. Measure: 800 errores/10,000 = 2.7σ. Analyze con Pareto: 70% viene de desincronización de inventario, 20% de race conditions en pagos. Improve: event-driven architecture + cola de mensajes. Control: dashboard en tiempo real. Resultado: 0.3% errores (4.5σ). ROI documentado y auditable.",
+    pros:["Completamente basado en datos reales","Resultados cuantificables y auditables","Estándar reconocido internacionalmente","Reduce defectos de forma dramática y sostenida"],
+    cons:["Certificación Black Belt es costosa (5-15k USD)","Proceso puede tomar 6-12 meses","Muy complejo para startups o equipos pequeños","Requiere cultura de datos y métricas establecidas"],
+    when:"Úsalo cuando: tienes problemas de calidad recurrentes y medibles, necesitas evidencia estadística para justificar cambios ante directivos, o tu empresa tiene procesos de QA maduros con métricas establecidas."
+  },
+  {
+    id:"devops", name:"DevOps", cat:"hibrida", en:"Development + Operations",
+    tag:"tag-hibr", tagText:"Híbrida",
+    what:"Cultura, prácticas y herramientas que unen Desarrollo y Operaciones para acortar el ciclo de entrega y aumentar la confiabilidad del software. No es una metodología pura sino una filosofía que se complementa con cualquier otra (Scrum+DevOps es lo más común).",
+    forwhat:"Organizaciones que quieren desplegar múltiples veces al día con alta confiabilidad. Eliminar el 'muro' entre devs y ops. Pasar de deployments mensuales con miedo a deployments diarios con confianza.",
+    how:"CI/CD pipelines automáticos (GitHub Actions, Jenkins). Infrastructure as Code (Terraform, Ansible). Monitoring y observabilidad (Prometheus, Grafana, Datadog). Containers y orquestación (Docker, Kubernetes). Blameless postmortems. Feature flags. Canary releases.",
+    phases:["Plan","Code","Build","Test automático","Release","Deploy","Operate","Monitor & feedback"],
+    example:"Netflix despliega más de 100 veces al día con 200M usuarios. Cada commit a main dispara: build → 5,000 tests automáticos → deploy a staging → smoke tests → canary release al 1% de usuarios → si métricas ok → rollout completo. Si algo falla → rollback automático en 30 segundos. Un equipo de 8 personas puede desplegar sin miedo ni coordinación manual.",
+    pros:["Deployments rápidos, seguros y frecuentes","Alta disponibilidad y resiliencia","Feedback inmediato de producción","Cultura colaborativa entre dev y ops"],
+    cons:["Inversión inicial alta en tooling e infraestructura","Requiere cambio cultural profundo","Tooling complejo de configurar y mantener","Curva de aprendizaje muy pronunciada"],
+    when:"Úsalo cuando: quieres acelerar entregas sin sacrificar calidad, hay problemas de comunicación entre dev y ops, necesitas 99.9%+ de disponibilidad, o los deployments manuales causan estrés y errores frecuentes."
+  },
+  {
+    id:"spiral", name:"Modelo Espiral", cat:"tradicional", en:"Spiral Model (Boehm)",
+    tag:"tag-trad", tagText:"Tradicional",
+    what:"Modelo propuesto por Barry Boehm (1986) que combina el diseño iterativo con los aspectos sistemáticos de Waterfall. Cada vuelta de la espiral pasa por cuatro cuadrantes: planificación, análisis de riesgos, ingeniería y evaluación. El énfasis central es la gestión sistemática de riesgos.",
+    forwhat:"Proyectos grandes y complejos con riesgos técnicos significativos y presupuestos altos. Software de misión crítica (defensa, aeroespacial, nuclear) donde identificar y mitigar riesgos antes de continuar es más importante que la velocidad.",
+    how:"Cada ciclo: 1) Determinar objetivos, alternativas y restricciones. 2) Evaluar alternativas, identificar y resolver riesgos (con prototipos). 3) Desarrollar y verificar el producto del ciclo. 4) Planear el siguiente ciclo con el cliente. Los ciclos van creciendo en alcance y costo.",
+    phases:["Planificación inicial","Análisis de riesgos","Prototipo de riesgo","Desarrollo del ciclo","Evaluación cliente","Siguiente espiral"],
+    example:"Sistema de control de tráfico aéreo para el AIFA: Espiral 1 → prototipo de interfaz básica, identificar riesgo de latencia en radar. Espiral 2 → resolver latencia con arquitectura event-driven, prototipo con datos de radar reales. Espiral 3 → módulo de alertas de colisión. Espiral 4 → integración con torre de control. Cada vuelta mitiga un riesgo crítico antes de comprometer el siguiente presupuesto.",
+    pros:["Gestión explícita y sistemática de riesgos","Prototipos tempranos reducen sorpresas","Flexible en la definición de requisitos","Adecuado para proyectos de presupuesto muy grande"],
+    cons:["Muy costoso en tiempo y recursos por ciclo","Requiere expertos en análisis de riesgos","Puede extenderse indefinidamente sin disciplina","Documentación compleja y proceso difícil de auditar"],
+    when:"Úsalo cuando: el proyecto tiene riesgos técnicos altos y desconocidos, el costo de un fallo es catastrófico, trabajas en sistemas de misión crítica (defensa, aeroespacial, nuclear), o el presupuesto supera los varios millones de dólares."
+  },
+  {
+    id:"rad", name:"RAD", cat:"hibrida", en:"Rapid Application Development",
+    tag:"tag-hibr", tagText:"Híbrida",
+    what:"Desarrollo Rápido de Aplicaciones. Prioriza la entrega rápida sobre la documentación exhaustiva. Usa prototipado intensivo, workshops con usuarios (JRP - Joint Requirements Planning) y herramientas de generación de código para comprimir el tiempo de entrega.",
+    forwhat:"Proyectos con fecha límite fija e inamovible donde se necesita un sistema funcional rápido. Aplicaciones de negocio de mediana complejidad donde los usuarios pueden definir requisitos en talleres intensivos de 1-2 días.",
+    how:"Planificación de requisitos (workshop JRP 1-2 días) → Diseño orientado al usuario (JAD sessions) → Construcción iterativa (ciclos de 60-90 días máximo) → Transición (despliegue y capacitación). Se usan herramientas RAD (low-code, generadores), prototipos visuales desde el día 1.",
+    phases:["Req Workshop (JRP)","Prototipo visual","JAD sessions","Construcción iterativa","Demos semanales","Entrega"],
+    example:"Empresa retail necesita sistema de inventario en 3 meses (antes de temporada navideña). Semana 1-2: workshop con almacenistas y compradores para definir flujos exactos. Semana 3: prototipo clickeable en Figma. Semanas 4-10: construcción con demos semanales, usuario ajusta en tiempo real. Semana 12: en producción. Con Waterfall hubiera tardado 8-10 meses y llegado tarde.",
+    pros:["Entrega extremadamente rápida","Usuario final muy involucrado en diseño","Menos documentación formal, más prototipos","Cambios visibles y corregibles temprano"],
+    cons:["Calidad técnica puede sacrificarse por velocidad","Solo funciona con equipos pequeños (2-6 devs)","Requisitos deben ser bastante claros desde el inicio","Difícil de escalar a sistemas grandes o complejos"],
+    when:"Úsalo cuando: el tiempo es el factor más crítico (hay una fecha límite dura), el sistema no es de misión crítica, tienes acceso directo a los usuarios finales, y el equipo es de 2-6 personas con alta disponibilidad."
+  },
+  {
+    id:"prince2", name:"PRINCE2", cat:"tradicional", en:"Projects in Controlled Environments",
+    tag:"tag-trad", tagText:"Tradicional",
+    what:"Marco de gestión de proyectos basado en procesos, ampliamente adoptado en gobierno y grandes corporaciones europeas y latinoamericanas. Orientado al negocio: cada etapa debe justificar su Business Case. Certificable internacionalmente.",
+    forwhat:"Organizaciones grandes con múltiples proyectos simultáneos que requieren gobierno corporativo y trazabilidad. Especialmente en sector público, outsourcing, proyectos con múltiples proveedores o donde la rendición de cuentas es obligatoria.",
+    how:"7 principios, 7 temas (Business Case, Organización, Calidad, Planes, Riesgo, Cambio, Progreso), 7 procesos. El Project Board aprueba cada Stage Gate antes de continuar. Documentos clave: PID (Project Initiation Document), Risk Register, Issue Log. Tolerancias de tiempo/costo definidas por stage.",
+    phases:["Starting Up","Initiating","Directing","Controlling Stage","Managing Delivery","Stage Boundary","Closing"],
+    example:"Gobierno federal contrata desarrollo de portal SAT en línea con 3 proveedores. PRINCE2 define: Project Board (CIO del SAT, Director TI, sponsor del proyecto), Business Case (ROI documentado en 18 meses, reducción de 500 empleados de ventanilla), 4 stages con gate reviews formales. Cada proveedor reporta al mismo estándar. Resultado: 100% auditable ante la ASF, trazable cada gasto y decisión.",
+    pros:["Gobierno, trazabilidad y auditoría completos","Excelente para contratos y proyectos multi-proveedor","Estándar reconocido internacionalmente","Control financiero y de riesgos muy estructurado"],
+    cons:["Muy burocrático y lento para contextos ágiles","Documentación puede superar al propio desarrollo","Requiere certificación para implementarlo bien","Puede generar más overhead que valor en proyectos pequeños"],
+    when:"Úsalo cuando: trabajas con gobierno o grandes corporativos que exigen trazabilidad, el proyecto tiene múltiples proveedores y contratos formales, requiere auditoría o rendición de cuentas, o la organización ya usa PRINCE2 en otros proyectos."
+  },
+  {
+    id:"safe", name:"SAFe / Scaled Agile", cat:"hibrida", en:"Scaled Agile Framework",
+    tag:"tag-hibr", tagText:"Híbrida",
+    what:"Framework para aplicar agilidad a escala en grandes organizaciones. Sincroniza múltiples equipos Scrum/Kanban en Program Increments (PI) de 8-12 semanas con planning conjunto. Alinea estrategia de negocio con ejecución técnica.",
+    forwhat:"Empresas con 50-1,000+ desarrolladores organizados en múltiples equipos que necesitan coordinarse. Cuando Scrum funciona excelente en un equipo aislado pero falla al escalar a 10, 20 o 50 equipos con dependencias entre ellos.",
+    how:"Agile Release Train (ART): 5-12 equipos coordinados con un objetivo común. PI Planning: evento de 2 días cada 10-12 semanas donde TODOS planean juntos, resuelven dependencias cara a cara. System Demo cada 2 sprints. Roles: Release Train Engineer, Product Management, System Architect. 4 niveles: Team → Program → Large Solution → Portfolio.",
+    phases:["Portfolio PI","PI Planning (2 días)","Sprint 1-4","System Demo","Sprint de innovación","Inspect & Adapt"],
+    example:"BBVA México con 200 developers en 20 equipos desarrollando banca digital. Sin SAFe: el equipo de 'pagos' y 'onboarding' tienen dependencias que nadie coordina, features se bloquean semanas. Con SAFe: PI Planning de 2 días, todos ven el roadmap completo, identifican y resuelven dependencias en la sala. El equipo de pagos sabe exactamente qué necesita onboarding y cuándo. Velocity del ART aumenta 40%.",
+    pros:["Escala agilidad a nivel empresarial","Visibilidad total del portafolio y roadmap","Alinea objetivos de negocio con ejecución técnica","Estándar de facto en grandes empresas que quieren ser ágiles"],
+    cons:["Extremadamente complejo de implementar","Costoso: requiere consultores SAFe certificados","Puede matar la agilidad real con demasiada estructura","El PI Planning de 2 días es visto como burocrático por algunos equipos"],
+    when:"Úsalo cuando: tienes 5+ equipos Scrum con dependencias frecuentes y bloqueos recurrentes, quieres alinear la estrategia del CEO con el sprint del desarrollador, o la empresa es grande y quiere transformación ágil real."
+  },
+  {
+    id:"crystal", name:"Crystal Methods", cat:"agil", en:"Familia de metodologías ágiles",
+    tag:"tag-agil", tagText:"Ágil",
+    what:"Familia de metodologías ágiles (Crystal Clear, Yellow, Orange, Red) diseñadas por Alistair Cockburn. Se adaptan según el tamaño del equipo y la criticidad del sistema. Son las metodologías ágiles más ligeras en ceremonias, centradas en las personas.",
+    forwhat:"Equipos pequeños a medianos que quieren agilidad con mínima ceremonia. La variante se elige: Crystal Clear (1-6 devs), Yellow (7-20), Orange (21-40), Red (41-80). La 'dureza' del proceso escala con el riesgo de consecuencias de un fallo.",
+    how:"Crystal Clear (la más ligera): comunicación osmótica (equipo en la misma habitación o canal), entrega frecuente de software funcional, reflexión y mejora continua, seguridad personal para expresar ideas, foco, acceso fácil a usuarios expertos. Sin roles rígidos, sin artefactos obligatorios.",
+    phases:["Chartering (arranque)","Ciclo de entrega","Iteración (2-4 sem)","Entrega incremental","Wrap-up","Reflective improvement"],
+    example:"Startup de 4 developers en CDMX construyendo un CRM propio: usan Crystal Clear. Sin documentación formal, sin Daily Standups obligatorios, sin Product Owner ni Scrum Master. Se sientan en la misma habitación (comunicación osmótica: escuchan conversaciones relevantes naturalmente), hacen demos mensuales al fundador, y el último viernes de cada mes una retrospectiva de 1 hora. Mínima fricción, máxima velocidad. Cuando crezcan a 15 devs, migrarán a Scrum.",
+    pros:["Mínima burocracia y overhead de proceso","Completamente adaptable al tamaño y riesgo del equipo","Facilísimo de adoptar sin certificaciones","Centrado en personas y comunicación, no en artefactos"],
+    cons:["Poco conocido fuera de círculos académicos","Difícil de vender a clientes o directivos","Poco material de apoyo y comunidad pequeña","Requiere alta madurez y autodisciplina del equipo"],
+    when:"Úsalo cuando: el equipo es pequeño (2-6 personas) y maduro, quieres agilidad real sin la ceremonia completa de Scrum, estás en una startup con poco tiempo para procesos, o los devs experimentados prefieren trabajar con menos estructura."
+  },
+];
+
+let active = null;
+let currentCat = 'all';
+
+function filterCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderGrid();
+  if (active && cat !== 'all' && active.cat !== cat) {
+    active = null;
+    document.getElementById('detail').classList.remove('show');
+  } else if (active) {
+    renderDetail(active);
+  }
+}
+
+function renderGrid() {
+  const filtered = currentCat === 'all' ? methods : methods.filter(m => m.cat === currentCat);
+  document.getElementById('grid').innerHTML = filtered.map(m => `
+    <div class="card ${active && active.id === m.id ? 'active' : ''}" onclick="showDetail('${m.id}')">
+      <span class="card-tag ${m.tag}">${m.tagText}</span>
+      <div class="card-name">${m.name}</div>
+      <div class="card-sub">${m.en}</div>
+    </div>
+  `).join('');
+}
+
+function renderDetail(m) {
+  const phasesHtml = m.phases.map((p, i) =>
+    `<span class="phase">${p}</span>${i < m.phases.length-1 ? '<span class="phase-arrow">→</span>' : ''}`
+  ).join('');
+  return `
+    <div class="detail-header">
+      <div>
+        <div class="detail-title">${m.name}</div>
+        <div class="detail-sub">${m.en}</div>
+      </div>
+      <span class="card-tag ${m.tag}" style="font-size:12px;padding:4px 12px;">${m.tagText}</span>
+    </div>
+    <div class="section-grid">
+      <div class="section-box">
+        <div class="section-label">¿Qué es?</div>
+        <div class="section-text">${m.what}</div>
+      </div>
+      <div class="section-box">
+        <div class="section-label">¿Para qué sirve?</div>
+        <div class="section-text">${m.forwhat}</div>
+      </div>
+    </div>
+    <div class="how-box">
+      <div class="section-label">¿Cómo funciona?</div>
+      <div class="section-text" style="margin-bottom:10px">${m.how}</div>
+      <div class="phases">${phasesHtml}</div>
+    </div>
+    <div class="example-box">
+      <div class="example-title">Ejemplo real en software</div>
+      <div class="section-text">${m.example}</div>
+    </div>
+    <div class="pros-cons">
+      <div class="pro-box">
+        <div class="pro-title">Ventajas</div>
+        <ul>${m.pros.map(p=>`<li>${p}</li>`).join('')}</ul>
+      </div>
+      <div class="con-box">
+        <div class="con-title">Desventajas</div>
+        <ul>${m.cons.map(c=>`<li>${c}</li>`).join('')}</ul>
+      </div>
+    </div>
+    <div class="when-box"><strong>¿Cuándo usarlo?</strong> ${m.when}</div>
+  `;
+}
+
+function showDetail(id) {
+  const m = methods.find(x => x.id === id);
+  active = m;
+  renderGrid();
+  const d = document.getElementById('detail');
+  d.classList.add('show');
+  d.innerHTML = renderDetail(m);
+  setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+}
+
+renderGrid();
+</script>
+</body>
+</html>
